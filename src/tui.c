@@ -26,7 +26,7 @@ static int clear_input(void) {
 }
 
 int tui_configure(BlurConfig *config) {
-    int imgIndex, option, strength;
+    int imgIndex, option, strength, workers;
     char imageNames[MAX_IMAGES][MAX_NAME_LENGTH];
     int count = getImageNames(imageNames);
 
@@ -104,6 +104,22 @@ int tui_configure(BlurConfig *config) {
         break;
     }
 
+    for(;;) {
+        printf("Configure worker count: ");
+        if (scanf("%d", &workers) != 1) {
+            fprintf(stderr, "Please enter a number.\n");
+            if (clear_input()) return 1;
+            continue;
+        }
+
+        if (workers <= 1) {
+            fprintf(stderr, "Number must be at least 2.\n");
+            continue;
+        }
+
+        break;
+    }
+
     snprintf(config->input_path, sizeof(config->input_path), "images/%s", imageNames[imgIndex - 1]);
 
     // current local time, formatted as <dd-mm-yy>_<hh-mm-ss>.
@@ -141,6 +157,6 @@ int tui_configure(BlurConfig *config) {
 
     config->strength = strength;
     config->implementation = option;
-
+    config -> workers = workers;
     return 0;
 }

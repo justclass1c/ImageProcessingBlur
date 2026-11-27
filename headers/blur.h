@@ -10,6 +10,8 @@ typedef struct {
     int diameter;      // kernel side length: 2 * half_width + 1
     int sample_count;  // diameter * diameter
     int implementation;
+    int workers; // configure openMP and mpi thread/processors count
+    int block_size; // configure CUDA count
 } BlurConfig;
 
 void calculateBlurParams(BlurConfig *blur);

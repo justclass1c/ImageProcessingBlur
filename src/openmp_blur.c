@@ -8,6 +8,7 @@ void openmp_blur(const Image *src, Image *dst, const BlurConfig *blur) {
     int height = src->height;
     int radius = blur -> diameter / 2;
     int sample_count = blur -> sample_count;
+    int threads = blur -> workers;
 
     const unsigned char *image = src->pixels;
     unsigned char *output = dst->pixels;
@@ -17,9 +18,9 @@ void openmp_blur(const Image *src, Image *dst, const BlurConfig *blur) {
     int x, y;
 
 #if defined(_MSC_VER)
-#pragma omp parallel for private(y)
+#pragma omp parallel for private(y) num_threads(threads)
 #else
-#pragma omp parallel for collapse(2)
+#pragma omp parallel for collapse(2) num_threads(threads)
 #endif
     for (x = 0; x < width; x++) {
         for (y = 0; y < height; y++) {

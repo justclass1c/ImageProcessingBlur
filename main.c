@@ -75,7 +75,7 @@ static int run_app(void) {
             openmp_metrics.start = omp_get_wtime();
             openmp_blur(&input, &output, &blur);
             openmp_metrics.end = omp_get_wtime();
-            openmp_metrics.numberOfThreads = omp_get_max_threads();
+            openmp_metrics.numberOfThreads = blur.workers;
 
             processOutput(&seq_metrics, &openmp_metrics);
             break;

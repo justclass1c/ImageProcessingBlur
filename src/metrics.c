@@ -39,6 +39,7 @@ void metrics_summary(Metrics *seq_metrics, Metrics *par_metrics) {
     } 
 
     printf("Parallel Time, Tp = %f\n", par_metrics -> processingTime);
+    printf("Workers Count: %d\n", par_metrics -> numberOfThreads);
 
     if (par_metrics -> speedup <= 0) {
         printf("Speedup: N/A (Run a sequential blur first!)\n");
