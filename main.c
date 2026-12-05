@@ -137,10 +137,11 @@ static int run_app(void) {
                 return 1;
             }
             mpi_metrics.end = omp_get_wtime();
-            // processes, not threads
-            mpi_metrics.numberOfThreads = mpi_process_count();
+            // processes, not threads: only the ranks that actually blurred
+            mpi_metrics.numberOfThreads = mpi_active_count();
 
-            printf("MPI processes: %d\n", mpi_process_count());
+            printf("MPI processes: %d active of %d launched\n",
+                   mpi_active_count(), mpi_process_count());
             if (memcmp(baseline.pixels, output.pixels, bytes) == 0) {
                 printf("Correctness check: MPI output is identical to the sequential output.\n");
             } else {
