@@ -12,6 +12,7 @@ typedef struct {
     int implementation;
     int workers; // configure openMP and mpi thread/processors count
     int block_size; // configure CUDA count
+    int num_of_threads;
 } BlurConfig;
 
 void calculateBlurParams(BlurConfig *blur);
