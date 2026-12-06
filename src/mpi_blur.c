@@ -5,21 +5,16 @@
 
 // Row-strip decomposition: rank 0 sends each worker its rows plus `radius`
 // halo rows on each side, every rank blurs its strip, rank 0 gathers.
-//
-// The worker count from the menu picks how many ranks take part: only ranks
-// 0 .. active-1 get rows. The rest stay idle for that run, because MPI cannot
-// add processes after mpiexec has started them, so mpiexec -n sets the maximum.
 
 #define COMMAND_STOP 0
 #define COMMAND_BLUR 1
 
-// header: command, width, height, radius, sample_count, active
-#define HEADER_LENGTH 6
+// header: command, width, height, radius, sample_count
+#define HEADER_LENGTH 5
 #define TAG_STRIP 1
 
 static int world_rank = 0;
 static int world_size = 1;
-static int active_count = 1;  // ranks that blurred in the last mpi_blur() call
 
 typedef struct {
     int first_row;        // rows this rank blurs
@@ -28,18 +23,11 @@ typedef struct {
     int strip_row_count;
 } Part;
 
-// computed identically on every rank, so the layout never has to be sent.
-// Rows are split over the first `active` ranks only.
-static Part part_for_rank(int rank, int active, int height, int radius) {
-    Part part = {0, 0, 0, 0};
-
-    // idle rank: no rows to blur and no input rows needed
-    if (rank >= active) {
-        return part;
-    }
-
-    int base = height / active;
-    int extra = height % active;  // first `extra` ranks take one more row
+// computed identically on every rank, so the layout never has to be sent
+static Part part_for_rank(int rank, int size, int height, int radius) {
+    Part part;
+    int base = height / size;
+    int extra = height % size;  // first `extra` ranks take one more row
 
     part.row_count = base + (rank < extra ? 1 : 0);
     part.first_row = rank * base + (rank < extra ? rank : extra);
@@ -126,12 +114,8 @@ int mpi_process_count(void) {
     return world_size;
 }
 
-int mpi_active_count(void) {
-    return active_count;
-}
-
-static void worker_blur(int width, int height, int radius, int sample_count, int active) {
-    Part part = part_for_rank(world_rank, active, height, radius);
+static void worker_blur(int width, int height, int radius, int sample_count) {
+    Part part = part_for_rank(world_rank, world_size, height, radius);
     MPI_Datatype row_type = create_row_type(width);
 
     size_t row_bytes = (size_t)width * 3;
@@ -148,16 +132,12 @@ static void worker_blur(int width, int height, int radius, int sample_count, int
         MPI_Abort(MPI_COMM_WORLD, 1);
     }
 
-    // an idle rank gets no strip (rank 0 skips the send for the same condition)
-    if (part.row_count > 0) {
-        MPI_Recv(strip, part.strip_row_count, row_type, 0, TAG_STRIP,
-                 MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+    MPI_Recv(strip, part.strip_row_count, row_type, 0, TAG_STRIP,
+             MPI_COMM_WORLD, MPI_STATUS_IGNORE);
 
-        blur_rows(strip, part.strip_first_row, output, part.first_row, part.row_count,
-                  width, height, radius, sample_count);
-    }
+    blur_rows(strip, part.strip_first_row, output, part.first_row, part.row_count,
+              width, height, radius, sample_count);
 
-    // every rank must join the gather, idle ones contribute 0 rows;
     // receive arguments are ignored on non-root ranks
     MPI_Gatherv(output, part.row_count, row_type,
                 NULL, NULL, NULL, row_type, 0, MPI_COMM_WORLD);
@@ -177,14 +157,14 @@ void mpi_worker_loop(void) {
             break;
         }
 
-        worker_blur(header[1], header[2], header[3], header[4], header[5]);
+        worker_blur(header[1], header[2], header[3], header[4]);
     }
 }
 
 void mpi_shutdown(void) {
     // release the workers from mpi_worker_loop
     if (world_rank == 0) {
-        int header[HEADER_LENGTH] = {COMMAND_STOP, 0, 0, 0, 0, 0};
+        int header[HEADER_LENGTH] = {COMMAND_STOP, 0, 0, 0, 0};
         MPI_Bcast(header, HEADER_LENGTH, MPI_INT, 0, MPI_COMM_WORLD);
     }
 
@@ -198,18 +178,6 @@ int mpi_blur(const Image *src, Image *dst, const BlurConfig *blur) {
     int sample_count = blur->sample_count;
     size_t row_bytes = (size_t)width * 3;
 
-    // worker count from the menu, capped to the processes mpiexec started
-    int active = blur->workers;
-    if (active > world_size) {
-        printf("Requested %d workers, only %d MPI processes launched, using %d.\n",
-               active, world_size, world_size);
-        active = world_size;
-    }
-    if (active < 1) {
-        active = 1;
-    }
-    active_count = active;
-
     // allocate before the broadcast, so a failure cannot strand the workers mid-job
     int *row_counts = malloc((size_t)world_size * sizeof(int));
     int *row_offsets = malloc((size_t)world_size * sizeof(int));
@@ -221,27 +189,24 @@ int mpi_blur(const Image *src, Image *dst, const BlurConfig *blur) {
         return 1;
     }
 
-    int header[HEADER_LENGTH] = {COMMAND_BLUR, width, height, radius, sample_count, active};
+    int header[HEADER_LENGTH] = {COMMAND_BLUR, width, height, radius, sample_count};
     MPI_Bcast(header, HEADER_LENGTH, MPI_INT, 0, MPI_COMM_WORLD);
 
     MPI_Datatype row_type = create_row_type(width);
 
-    // rows are contiguous, so each strip is sent straight from the image buffer.
-    // Idle ranks (row_count 0) get no message; they skip the receive too.
+    // rows are contiguous, so each strip is sent straight from the image buffer
     for (int rank = 1; rank < world_size; rank++) {
-        Part part = part_for_rank(rank, active, height, radius);
+        Part part = part_for_rank(rank, world_size, height, radius);
 
-        if (part.row_count > 0) {
-            MPI_Send(src->pixels + (size_t)part.strip_first_row * row_bytes,
-                     part.strip_row_count, row_type, rank, TAG_STRIP, MPI_COMM_WORLD);
-        }
+        MPI_Send(src->pixels + (size_t)part.strip_first_row * row_bytes,
+                 part.strip_row_count, row_type, rank, TAG_STRIP, MPI_COMM_WORLD);
 
         row_counts[rank] = part.row_count;
         row_offsets[rank] = part.first_row;
     }
 
     // rank 0 blurs the first strip itself, directly into dst
-    Part mine = part_for_rank(0, active, height, radius);
+    Part mine = part_for_rank(0, world_size, height, radius);
     row_counts[0] = mine.row_count;
     row_offsets[0] = mine.first_row;
 

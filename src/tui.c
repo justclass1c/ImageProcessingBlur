@@ -95,6 +95,7 @@ int tui_configure(BlurConfig *config) {
             if (clear_input()) return 1;
             continue;
         }
+        printf("Algorithm in process......\n");
 
         if (strength < 1) {
             fprintf(stderr, "Strength must be at least 1.\n");

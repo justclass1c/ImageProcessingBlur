@@ -1,0 +1,272 @@
+{
+  "openmp_pixels": [
+    {
+      "index": 1,
+      "resolution": "320x180",
+      "pixels": 57600,
+      "Ts": 1.6446625999999998,
+      "Tp": 0.4394584,
+      "speedup": 3.7424761934235407,
+      "efficiency": 0.9356190483558852,
+      "workers": 4,
+      "runs": 5
+    },
+    {
+      "index": 2,
+      "resolution": "400x240",
+      "pixels": 96000,
+      "Ts": 2.7349428,
+      "Tp": 0.7253898000000001,
+      "speedup": 3.770307771077012,
+      "efficiency": 0.942576942769253,
+      "workers": 4,
+      "runs": 5
+    },
+    {
+      "index": 3,
+      "resolution": "480x270",
+      "pixels": 129600,
+      "Ts": 3.6945542000000002,
+      "Tp": 0.9679666000000001,
+      "speedup": 3.816819919199691,
+      "efficiency": 0.9542049797999228,
+      "workers": 4,
+      "runs": 5
+    },
+    {
+      "index": 4,
+      "resolution": "720x240",
+      "pixels": 172800,
+      "Ts": 4.917427399999999,
+      "Tp": 1.2931838,
+      "speedup": 3.802574235773754,
+      "efficiency": 0.9506435589434385,
+      "workers": 4,
+      "runs": 5
+    },
+    {
+      "index": 5,
+      "resolution": "1920x1080",
+      "pixels": 2073600,
+      "Ts": 66.0338038,
+      "Tp": 17.3851154,
+      "speedup": 3.798295396992303,
+      "efficiency": 0.9495738492480758,
+      "workers": 4,
+      "runs": 5
+    }
+  ],
+  "mpi_pixels": [
+    {
+      "index": 1,
+      "resolution": "320x180",
+      "pixels": 57600,
+      "Ts": 1.6762994,
+      "Tp": 0.246044,
+      "speedup": 6.813006616702703,
+      "efficiency": 0.8516258270878379,
+      "workers": 8,
+      "runs": 5
+    },
+    {
+      "index": 2,
+      "resolution": "400x240",
+      "pixels": 96000,
+      "Ts": 2.8051822,
+      "Tp": 0.40523419999999993,
+      "speedup": 6.922372790845394,
+      "efficiency": 0.8652965988556742,
+      "workers": 8,
+      "runs": 5
+    },
+    {
+      "index": 3,
+      "resolution": "480x270",
+      "pixels": 129600,
+      "Ts": 3.745249,
+      "Tp": 0.5465072,
+      "speedup": 6.853064332912723,
+      "efficiency": 0.8566330416140904,
+      "workers": 8,
+      "runs": 5
+    },
+    {
+      "index": 4,
+      "resolution": "720x240",
+      "pixels": 172800,
+      "Ts": 5.007382,
+      "Tp": 0.7251556,
+      "speedup": 6.905251783203494,
+      "efficiency": 0.8631564729004367,
+      "workers": 8,
+      "runs": 5
+    },
+    {
+      "index": 5,
+      "resolution": "1920x1080",
+      "pixels": 2073600,
+      "Ts": 60.1799252,
+      "Tp": 8.6518822,
+      "speedup": 6.955703257263489,
+      "efficiency": 0.8694629071579362,
+      "workers": 8,
+      "runs": 5
+    }
+  ],
+  "openmp_scaling": [
+    {
+      "workers": 4,
+      "Ts": 3.930205,
+      "Tp": 1.1228238000000001,
+      "speedup": 3.5002865097800737,
+      "efficiency": 0.8750716274450184,
+      "runs": 5
+    },
+    {
+      "workers": 8,
+      "Ts": 3.9832232,
+      "Tp": 0.6265064,
+      "speedup": 6.3578332160693005,
+      "efficiency": 0.7947291520086626,
+      "runs": 5
+    },
+    {
+      "workers": 16,
+      "Ts": 4.1827974,
+      "Tp": 0.4718228,
+      "speedup": 8.86518709990276,
+      "efficiency": 0.5540741937439225,
+      "runs": 5
+    }
+  ],
+  "mpi_scaling": [
+    {
+      "workers": 4,
+      "Ts": 4.123311,
+      "Tp": 1.2085326,
+      "speedup": 3.411832663843739,
+      "efficiency": 0.8529581659609348,
+      "runs": 5
+    },
+    {
+      "workers": 8,
+      "Ts": 3.7738996,
+      "Tp": 0.5968478,
+      "speedup": 6.323051873526215,
+      "efficiency": 0.7903814841907769,
+      "runs": 5
+    },
+    {
+      "workers": 16,
+      "Ts": 3.7720157999999997,
+      "Tp": 0.351875,
+      "speedup": 10.719760710479573,
+      "efficiency": 0.6699850444049733,
+      "runs": 5
+    }
+  ],
+  "meta": {
+    "strength": 2,
+    "reps": 5,
+    "default_workers": 8,
+    "scale_image": "480x270",
+    "scale_pixels": 129600,
+    "cpu": "i7-13620H (10C/16T)",
+    "gpu": "RTX 4060 Laptop 8GB",
+    "cuda_workers": 128
+  },
+  "cuda_pixels": [
+    {
+      "index": 1,
+      "resolution": "320x180",
+      "pixels": 57600,
+      "Ts": 1.8217006000000002,
+      "Tp": 0.1345624,
+      "speedup": 13.537961570245479,
+      "efficiency": 0.1057653247675428,
+      "workers": 128,
+      "runs": 5
+    },
+    {
+      "index": 2,
+      "resolution": "400x240",
+      "pixels": 96000,
+      "Ts": 3.0926282,
+      "Tp": 0.2819546,
+      "speedup": 10.968532522611797,
+      "efficiency": 0.08569166033290466,
+      "workers": 128,
+      "runs": 5
+    },
+    {
+      "index": 3,
+      "resolution": "480x270",
+      "pixels": 129600,
+      "Ts": 4.175186399999999,
+      "Tp": 0.3986446,
+      "speedup": 10.473455303295214,
+      "efficiency": 0.08182386955699386,
+      "workers": 128,
+      "runs": 5
+    },
+    {
+      "index": 4,
+      "resolution": "720x240",
+      "pixels": 172800,
+      "Ts": 5.570819,
+      "Tp": 0.41844400000000004,
+      "speedup": 13.313176912561776,
+      "efficiency": 0.10400919462938887,
+      "workers": 128,
+      "runs": 5
+    },
+    {
+      "index": 5,
+      "resolution": "1920x1080",
+      "pixels": 2073600,
+      "Ts": 66.7941726,
+      "Tp": 2.768358,
+      "speedup": 24.12772213709354,
+      "efficiency": 0.18849782919604327,
+      "workers": 128,
+      "runs": 5
+    }
+  ],
+  "sequential_pixels": [
+    {
+      "index": 1,
+      "resolution": "320x180",
+      "pixels": 57600,
+      "Ts": 1.6446625999999998,
+      "runs": 5
+    },
+    {
+      "index": 2,
+      "resolution": "400x240",
+      "pixels": 96000,
+      "Ts": 2.7349428,
+      "runs": 5
+    },
+    {
+      "index": 3,
+      "resolution": "480x270",
+      "pixels": 129600,
+      "Ts": 3.6945542000000002,
+      "runs": 5
+    },
+    {
+      "index": 4,
+      "resolution": "720x240",
+      "pixels": 172800,
+      "Ts": 4.917427399999999,
+      "runs": 5
+    },
+    {
+      "index": 5,
+      "resolution": "1920x1080",
+      "pixels": 2073600,
+      "Ts": 66.0338038,
+      "runs": 5
+    }
+  ]
+}

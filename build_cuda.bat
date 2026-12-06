@@ -36,7 +36,7 @@ if exist obj rmdir /s /q obj
 mkdir obj
 
 rem /openmp builds the OpenMP implementation with MSVC's runtime (vcomp)
-set "CFLAGS=/nologo /std:c11 /utf-8 /O2 /W3 /openmp /D_CRT_SECURE_NO_WARNINGS /DUSE_CUDA /I. /Iheaders"
+set "CFLAGS=/nologo /std:c11 /utf-8 /O2 /W3 /openmp /D_CRT_SECURE_NO_WARNINGS /I. /Iheaders"
 
 echo [1/3] Compiling C sources with MSVC...
 cl %CFLAGS% /c main.c /Foobj\main.obj

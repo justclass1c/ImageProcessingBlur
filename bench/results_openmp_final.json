@@ -1,0 +1,59 @@
+{
+  "openmp_pixels": [
+    {
+      "index": 1,
+      "resolution": "320x180",
+      "pixels": 57600,
+      "Ts": 1.6721295999999999,
+      "Tp": 0.2373344,
+      "speedup": 7.045458222659673,
+      "efficiency": 0.8806822778324591,
+      "workers": 8,
+      "runs": 5
+    },
+    {
+      "index": 2,
+      "resolution": "400x240",
+      "pixels": 96000,
+      "Ts": 2.821528,
+      "Tp": 0.39648479999999997,
+      "speedup": 7.116358559016638,
+      "efficiency": 0.8895448198770798,
+      "workers": 8,
+      "runs": 5
+    },
+    {
+      "index": 3,
+      "resolution": "480x270",
+      "pixels": 129600,
+      "Ts": 3.814683,
+      "Tp": 0.5397318,
+      "speedup": 7.067738087694666,
+      "efficiency": 0.8834672609618333,
+      "workers": 8,
+      "runs": 5
+    },
+    {
+      "index": 4,
+      "resolution": "720x240",
+      "pixels": 172800,
+      "Ts": 5.0422494,
+      "Tp": 0.7127042,
+      "speedup": 7.074813646390747,
+      "efficiency": 0.8843517057988434,
+      "workers": 8,
+      "runs": 5
+    },
+    {
+      "index": 5,
+      "resolution": "1920x1080",
+      "pixels": 2073600,
+      "Ts": 66.99319740000001,
+      "Tp": 10.335309599999999,
+      "speedup": 6.481972963828778,
+      "efficiency": 0.8102466204785973,
+      "workers": 8,
+      "runs": 5
+    }
+  ]
+}

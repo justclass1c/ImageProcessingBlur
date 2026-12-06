@@ -5,10 +5,6 @@ CPPFLAGS = -I. -Iheaders
 LDLIBS = -lm
 OMPFLAGS = -fopenmp
 
-# Build with:  make USE_CUDA=1      (Linux)
-# On Windows the CUDA version is built with build_cuda.bat (MSVC + nvcc).
-USE_CUDA ?= 0
-
 # Build with:  make clean, then make USE_MPI=1
 # Needs MPI installed: MS-MPI + the MSYS2 msmpi package on Windows, or
 # OpenMPI/MPICH on Linux. Run with:  mpiexec -n 4 ./main.exe
@@ -24,14 +20,17 @@ endif
 
 OBJS = main.o src/image.o src/sequential_blur.o src/blur.o src/tui.o src/openmp_blur.o src/metrics.o
 
-ifeq ($(USE_CUDA),1)
+# CUDA is compiled in unconditionally, like OpenMP: main.c always calls
+# cuda_blur(), so every build links an implementation of it.
+# Linux: needs CUDA_PATH (or pass CUDA_PATH=...).
+# Windows: MinGW cannot link nvcc/MSVC objects, so plain "make" links the
+# stub in src/cuda_stub.c; use build.bat cuda for the real CUDA version.
 ifeq ($(OS),Windows_NT)
-$(error On Windows, build the CUDA version with build_cuda.bat; MinGW cannot link nvcc/MSVC objects)
-endif
+OBJS += src/cuda_stub.o
+else
 ifeq ($(strip $(CUDA_PATH)),)
 $(error CUDA_PATH is not set. Install the CUDA toolkit or pass CUDA_PATH=...)
 endif
-CPPFLAGS += -DUSE_CUDA
 OBJS += src/cuda_blur.o
 LDLIBS += -L"$(CUDA_PATH)/lib64" -lcudart
 NVCCFLAGS = -O2 -arch=native
@@ -74,9 +73,14 @@ src/metrics.o: src/metrics.c headers/metrics.h headers/image.h
 src/mpi_blur.o: src/mpi_blur.c headers/mpi_blur.h headers/blur.h headers/image.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c src/mpi_blur.c -o $@
 
-# nvcc compiles the kernel; main.o needs -DUSE_CUDA (set above) to enable case 4
+# nvcc compiles the kernel; main.c calls cuda_blur() unconditionally,
+# the same way it calls openmp_blur()
 src/cuda_blur.o: src/cuda_blur.cu headers/cuda_blur.h headers/blur.h headers/image.h
 	$(NVCC) $(CPPFLAGS) $(NVCCFLAGS) -x cu src/cuda_blur.cu -o $@
+
+# Builds that cannot link the CUDA kernel (MinGW on Windows) use this stub
+src/cuda_stub.o: src/cuda_stub.c headers/cuda_blur.h headers/blur.h headers/image.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c src/cuda_stub.c -o $@
 
 # A plain Windows prompt has no rm; MSYS2 and Linux do. In MSYS2 the "cmd /c"
 # line must not run: "/c" is rewritten to "C:\" and cmd opens interactively.

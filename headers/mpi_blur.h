@@ -8,8 +8,6 @@ int mpi_start(int *argc, char ***argv);
 
 int mpi_process_count(void);
 
-int mpi_active_count(void);
-
 void mpi_worker_loop(void);
 
 void mpi_shutdown(void);

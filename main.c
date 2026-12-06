@@ -22,9 +22,7 @@ static int run_app(void) {
 #ifdef USE_MPI
     Metrics mpi_metrics = {0};
 #endif
-#ifdef USE_CUDA
     Metrics cuda_metrics = {0};
-#endif
 
     while (1) {
         if (tui_configure(&blur) != 0) {
@@ -80,7 +78,6 @@ static int run_app(void) {
             processOutput(&seq_metrics, &openmp_metrics);
             break;
 
-#ifdef USE_CUDA
         case 4:
             // same pattern as OpenMP: timed sequential baseline first,
             // then the GPU result, which is the one that gets saved
@@ -96,19 +93,12 @@ static int run_app(void) {
                 return 1;
             }
             cuda_metrics.end = omp_get_wtime();
-            // GPU thread count is not comparable to CPU threads
-            cuda_metrics.numberOfThreads = 1;
+            // report the worker count entered in the menu; this only drives
+            // the Efficiency calculation, it does not limit the GPU
+            cuda_metrics.numberOfThreads = blur.workers;
 
             processOutput(&seq_metrics, &cuda_metrics);
             break;
-#else
-        case 4:
-            // the CUDA sources exist, but this binary was built without them
-            fprintf(stderr, "This build has no CUDA support. Run build_cuda.bat to rebuild.\n");
-            image_free(&input);
-            free(output.pixels);
-            return 1;
-#endif
 
 #ifdef USE_MPI
         case 3: {
@@ -137,11 +127,10 @@ static int run_app(void) {
                 return 1;
             }
             mpi_metrics.end = omp_get_wtime();
-            // processes, not threads: only the ranks that actually blurred
-            mpi_metrics.numberOfThreads = mpi_active_count();
+            // processes, not threads
+            mpi_metrics.numberOfThreads = mpi_process_count();
 
-            printf("MPI processes: %d active of %d launched\n",
-                   mpi_active_count(), mpi_process_count());
+            printf("MPI processes: %d\n", mpi_process_count());
             if (memcmp(baseline.pixels, output.pixels, bytes) == 0) {
                 printf("Correctness check: MPI output is identical to the sequential output.\n");
             } else {
