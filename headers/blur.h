@@ -3,6 +3,13 @@
 
 #define MAX_PATH_LENGTH 512
 
+// validated in the TUI; kept here so every backend sees the same limits
+#define MAX_STRENGTH 20
+#define MAX_WORKERS 64
+
+// total window samples per image above this are rejected in main
+#define MAX_TOTAL_SAMPLES 10000000000ULL
+
 typedef struct {
     char input_path[MAX_PATH_LENGTH];
     char output_path[MAX_PATH_LENGTH];
@@ -14,6 +21,6 @@ typedef struct {
     int block_size; // configure CUDA count
 } BlurConfig;
 
-void calculateBlurParams(BlurConfig *blur);
+int calculateBlurParams(BlurConfig *blur);
 
 #endif

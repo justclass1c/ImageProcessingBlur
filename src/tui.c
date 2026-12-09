@@ -95,12 +95,12 @@ int tui_configure(BlurConfig *config) {
             if (clear_input()) return 1;
             continue;
         }
-        printf("Algorithm in process......\n");
-
-        if (strength < 1) {
-            fprintf(stderr, "Strength must be at least 1.\n");
+        if (strength < 1 || strength > MAX_STRENGTH) {
+            fprintf(stderr, "Strength must be between 1 and %d.\n", MAX_STRENGTH);
             continue;
         }
+
+        printf("Algorithm in process......\n");
 
         break;
     }
@@ -113,8 +113,8 @@ int tui_configure(BlurConfig *config) {
             continue;
         }
 
-        if (workers <= 1) {
-            fprintf(stderr, "Number must be at least 2.\n");
+        if (workers < 2 || workers > MAX_WORKERS) {
+            fprintf(stderr, "Worker count must be between 2 and %d.\n", MAX_WORKERS);
             continue;
         }
 

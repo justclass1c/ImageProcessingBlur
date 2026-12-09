@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdint.h>
 #include <omp.h>
 #include "./headers/blur.h"
 #include "./headers/cuda_blur.h"
@@ -34,14 +35,28 @@ static int run_app(void) {
             break;
         }
 
-        calculateBlurParams(&blur);
-
         Image input = {0};
         Image output = {0};
 
         if (loadImage(&input, blur.input_path) != 0) { // if image not found
             fprintf(stderr, "Error: %s \n", image_error()); // fprintf = printf in java
             return 0;
+        }
+
+        if (calculateBlurParams(&blur) != 0) {
+            image_free(&input);
+            continue;
+        }
+
+        // reject kernels that would take an impractical amount of time
+        uint64_t total_samples = (uint64_t)blur.sample_count *
+                                 (uint64_t)input.width * (uint64_t)input.height;
+        if (total_samples > MAX_TOTAL_SAMPLES) {
+            fprintf(stderr, "Error: strength %d would process %.1f billion samples "
+                            "(limit %.1f billion). Lower the strength.\n",
+                    blur.strength, total_samples / 1e9, MAX_TOTAL_SAMPLES / 1e9);
+            image_free(&input);
+            continue;
         }
 
         // malloc dynamically allocates memory, allowing creation of dynamic array

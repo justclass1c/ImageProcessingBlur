@@ -22,19 +22,21 @@ OBJS = main.o src/image.o src/sequential_blur.o src/blur.o src/tui.o src/openmp_
 
 # CUDA is compiled in unconditionally, like OpenMP: main.c always calls
 # cuda_blur(), so every build links an implementation of it.
-# Linux: needs CUDA_PATH (or pass CUDA_PATH=...).
+# Linux: with CUDA_PATH set, compile the real kernel; without it, link the
+# stub so a plain "make" still works on machines without the CUDA toolkit.
 # Windows: MinGW cannot link nvcc/MSVC objects, so plain "make" links the
 # stub in src/cuda_stub.c; use build.bat cuda for the real CUDA version.
 ifeq ($(OS),Windows_NT)
 OBJS += src/cuda_stub.o
 else
-ifeq ($(strip $(CUDA_PATH)),)
-$(error CUDA_PATH is not set. Install the CUDA toolkit or pass CUDA_PATH=...)
-endif
+ifneq ($(strip $(CUDA_PATH)),)
 OBJS += src/cuda_blur.o
 LDLIBS += -L"$(CUDA_PATH)/lib64" -lcudart
 NVCCFLAGS = -O2 -arch=native
 # If your toolkit is older than the GPU, use NVCCFLAGS="-O2 -arch=sm_89"
+else
+OBJS += src/cuda_stub.o
+endif
 endif
 
 ifeq ($(USE_MPI),1)
